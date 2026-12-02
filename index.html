@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JOBLINK - Connecte-toi aux opportunités</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      color: #172554;
+    }
+
+    header {
+      background: #102653;
+      color: white;
+      padding: 22px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 26px;
+      color: #38bdf8;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 20px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 90px 20px;
+      background: #e0f2fe;
+    }
+
+    .hero h2 {
+      font-size: 36px;
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      font-size: 18px;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      display: inline-block;
+      background: #0284c7;
+      color: white;
+      padding: 14px 25px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .services {
+      padding: 55px 7%;
+      text-align: center;
+    }
+
+    .services h2 {
+      margin-bottom: 30px;
+    }
+
+    .cards {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      width: 280px;
+      box-shadow: 0 3px 12px #00000010;
+    }
+
+    .card h3 {
+      margin-bottom: 15px;
+      color: #0284c7;
+    }
+
+    footer {
+      background: #102653;
+      color: white;
+      text-align: center;
+      padding: 25px;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      nav a {
+        margin: 8px;
+      }
+
+      .hero h2 {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>JOBLINK</h1>
+    <nav>
+      <a href="#accueil">Accueil</a>
+      <a href="#services">Services</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="accueil">
+    <h2>Connecte-toi aux opportunités</h2>
+    <p>
+      Trouve ton stage ou ton prochain emploi au Niger
+      grâce à JOBLINK.
+    </p>
+    <a href="#services" class="btn">Découvrir JOBLINK</a>
+  </section>
+
+  <section class="services" id="services">
+    <h2>Nos services</h2>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Offres d'emploi</h3>
+        <p>Découvre des opportunités professionnelles adaptées à ton profil.</p>
+      </div>
+
+      <div class="card">
+        <h3>Recherche de stages</h3>
+        <p>Trouve des stages pour développer ton expérience.</p>
+      </div>
+
+      <div class="card">
+        <h3>Assistant intelligent</h3>
+        <p>Prépare ton CV et accompagne ta recherche d'emploi.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 JOBLINK - Connecte-toi aux opportunités.</p>
+  </footer>
+
+</body>
+</html>
