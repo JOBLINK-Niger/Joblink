@@ -161,5 +161,58 @@
     <p>© 2026 JOBLINK - Connecte-toi aux opportunités.</p>
   </footer>
 
+<section id="auth" style="max-width:400px;margin:40px auto;padding:25px;background:#fff;border-radius:12px;box-shadow:0 2px 12px #ddd;text-align:center;">
+  <h2>Bienvenue sur JOBLINK</h2>
+  <p>Connecte-toi aux opportunités</p>
+
+  <input id="email" type="email" placeholder="Ton adresse e-mail" style="width:100%;padding:12px;margin:10px 0;">
+  <input id="password" type="password" placeholder="Ton mot de passe" style="width:100%;padding:12px;margin:10px 0;">
+
+  <button onclick="inscription()" style="width:100%;padding:13px;background:#0284c7;color:white;border:0;border-radius:8px;margin:8px 0;">
+    Créer mon compte
+  </button>
+
+  <button onclick="connexion()" style="width:100%;padding:13px;background:#102653;color:white;border:0;border-radius:8px;">
+    Se connecter
+  </button>
+
+  <p id="message" style="margin-top:15px;"></p>
+</section>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+const supabase = createClient(
+  "https://voierwqblzjuaizevbvi.supabase.co/rest/v1/",
+  "sb_publishable_ghAssBuFz0MYYFbh-d8FWg_IJP3QL_D"
+);
+
+window.inscription = async function() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { error } = await supabase.auth.signUp({
+    email,
+    password
+  });
+
+  document.getElementById("message").textContent =
+    error ? error.message : "Inscription réussie ! Vérifie ton e-mail.";
+};
+
+window.connexion = async function() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  document.getElementById("message").textContent =
+    error ? error.message : "Connexion réussie !";
+};
+</script>
+
 </body>
 </html>
