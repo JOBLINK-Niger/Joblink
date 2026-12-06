@@ -204,13 +204,34 @@ window.connexion = async function() {
   const email = document.getElementById("email").value;
   const password = document.getElementById("password").value;
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password
   });
 
-  document.getElementById("message").textContent =
-    error ? error.message : "Connexion réussie !";
+  const message = document.getElementById("message");
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  document.getElementById("auth").innerHTML = `
+    <h2>Bienvenue sur JOBLINK !</h2>
+    <p>Connexion réussie.</p>
+    <p>${data.user.email}</p>
+    <h3>Ton espace personnel</h3>
+    <p>Bienvenue dans ton espace candidat.</p>
+    <button onclick="deconnexion()">Se déconnecter</button>
+  `;
+};
+
+window.deconnexion = async function() {
+  const { error } = await supabase.auth.signOut();
+
+  if (!error) {
+    location.reload();
+  }
 };
 </script>
 
