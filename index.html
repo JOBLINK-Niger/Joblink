@@ -2,237 +2,205 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JOBLINK - Connecte-toi aux opportunités</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: #f5f7fb;
-      color: #172554;
-    }
-
-    header {
-      background: #102653;
-      color: white;
-      padding: 22px 7%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    header h1 {
-      font-size: 26px;
-      color: #38bdf8;
-    }
-
-    nav a {
-      color: white;
-      text-decoration: none;
-      margin-left: 20px;
-    }
-
-    .hero {
-      text-align: center;
-      padding: 90px 20px;
-      background: #e0f2fe;
-    }
-
-    .hero h2 {
-      font-size: 36px;
-      margin-bottom: 20px;
-    }
-
-    .hero p {
-      font-size: 18px;
-      margin-bottom: 30px;
-    }
-
-    .btn {
-      display: inline-block;
-      background: #0284c7;
-      color: white;
-      padding: 14px 25px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: bold;
-    }
-
-    .services {
-      padding: 55px 7%;
-      text-align: center;
-    }
-
-    .services h2 {
-      margin-bottom: 30px;
-    }
-
-    .cards {
-      display: flex;
-      gap: 20px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .card {
-      background: white;
-      padding: 30px;
-      border-radius: 12px;
-      width: 280px;
-      box-shadow: 0 3px 12px #00000010;
-    }
-
-    .card h3 {
-      margin-bottom: 15px;
-      color: #0284c7;
-    }
-
-    footer {
-      background: #102653;
-      color: white;
-      text-align: center;
-      padding: 25px;
-    }
-
-    @media (max-width: 600px) {
-      header {
-        flex-direction: column;
-        gap: 15px;
-      }
-
-      nav a {
-        margin: 8px;
-      }
-
-      .hero h2 {
-        font-size: 28px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOBLINK - Connecte-toi aux opportunités</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#172b4d}
+header{background:#063b32;color:white;padding:22px;text-align:center}
+header h1{margin:0;color:#f4c542;font-size:30px}
+header p{margin:8px 0 0}
+main{max-width:650px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 12px #00000010}
+h2{color:#08745d}
+input,textarea{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #ccd5df;border-radius:7px;font-size:15px}
+button{background:#08745d;color:white;border:0;padding:13px 18px;border-radius:7px;font-size:15px;cursor:pointer;margin:5px 0}
+button:hover{background:#064c3e}
+.secondary{background:#e7ad24;color:#172b4d}
+.hidden{display:none}
+#message{padding:12px;color:#08745d}
+footer{text-align:center;padding:20px;color:#667}
+</style>
 </head>
-
 <body>
 
-  <header>
-    <h1>JOBLINK</h1>
-    <nav>
-      <a href="#accueil">Accueil</a>
-      <a href="#services">Services</a>
-    </nav>
-  </header>
+<header>
+<h1>JOBLINK</h1>
+<p>Connecte-toi aux opportunités</p>
+<p>Emploi • Stage • Avenir</p>
+</header>
 
-  <section class="hero" id="accueil">
-    <h2>Connecte-toi aux opportunités</h2>
-    <p>
-      Trouve ton stage ou ton prochain emploi au Niger
-      grâce à JOBLINK.
-    </p>
-    <a href="#services" class="btn">Découvrir JOBLINK</a>
-  </section>
+<main>
 
-  <section class="services" id="services">
-    <h2>Nos services</h2>
+<div class="card" id="auth">
+<h2>Bienvenue sur JOBLINK</h2>
+<p>Crée ton compte ou connecte-toi.</p>
 
-    <div class="cards">
-      <div class="card">
-        <h3>Offres d'emploi</h3>
-        <p>Découvre des opportunités professionnelles adaptées à ton profil.</p>
-      </div>
+<h3>Créer un compte</h3>
+<input id="signupEmail" type="email" placeholder="Adresse e-mail">
+<input id="signupPassword" type="password" placeholder="Mot de passe (6 caractères minimum)">
+<button onclick="signup()">Créer mon compte</button>
 
-      <div class="card">
-        <h3>Recherche de stages</h3>
-        <p>Trouve des stages pour développer ton expérience.</p>
-      </div>
+<hr>
 
-      <div class="card">
-        <h3>Assistant intelligent</h3>
-        <p>Prépare ton CV et accompagne ta recherche d'emploi.</p>
-      </div>
-    </div>
-  </section>
+<h3>Déjà membre ? Connexion</h3>
+<input id="loginEmail" type="email" placeholder="Adresse e-mail">
+<input id="loginPassword" type="password" placeholder="Mot de passe">
+<button class="secondary" onclick="login()">Se connecter</button>
+</div>
 
-  <footer>
-    <p>© 2026 JOBLINK - Connecte-toi aux opportunités.</p>
-  </footer>
+<div class="card hidden" id="dashboard">
+<h2>Mon espace candidat</h2>
+<p>Bienvenue sur ton espace personnel JOBLINK.</p>
 
-<section id="auth" style="max-width:400px;margin:40px auto;padding:25px;background:#fff;border-radius:12px;box-shadow:0 2px 12px #ddd;text-align:center;">
-  <h2>Bienvenue sur JOBLINK</h2>
-  <p>Connecte-toi aux opportunités</p>
+<h3>Mon profil professionnel</h3>
 
-  <input id="email" type="email" placeholder="Ton adresse e-mail" style="width:100%;padding:12px;margin:10px 0;">
-  <input id="password" type="password" placeholder="Ton mot de passe" style="width:100%;padding:12px;margin:10px 0;">
+<input id="full_name" placeholder="Nom complet">
+<input id="phone" placeholder="Numéro de téléphone">
+<input id="city" placeholder="Ville">
+<input id="education" placeholder="Diplôme ou niveau d'études">
+<textarea id="skills" placeholder="Tes compétences"></textarea>
+<input id="desired_job" placeholder="Emploi ou stage recherché">
 
-  <button onclick="inscription()" style="width:100%;padding:13px;background:#0284c7;color:white;border:0;border-radius:8px;margin:8px 0;">
-    Créer mon compte
-  </button>
+<button onclick="saveProfile()">Enregistrer mon profil</button>
 
-  <button onclick="connexion()" style="width:100%;padding:13px;background:#102653;color:white;border:0;border-radius:8px;">
-    Se connecter
-  </button>
+<hr>
+<h3>Mes candidatures</h3>
+<p>Ton espace de suivi des candidatures sera disponible dans la prochaine étape.</p>
 
-  <p id="message" style="margin-top:15px;"></p>
-</section>
+<button class="secondary" onclick="logout()">Se déconnecter</button>
+</div>
 
-<script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+<p id="message"></p>
+</main>
 
-const supabase = createClient(
-  "https://voierwqblzjuaizevbvi.supabase.co",
-  "sb_publishable_ghAssBuFz0MYYFbh-d8FWg_IJP3QL_D"
+<footer>© 2026 JOBLINK - Tous droits réservés</footer>
+
+<script>
+// CONFIGURATION SUPABASE
+const SUPABASE_URL = "https://voierwqblzjuaizevbvi.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_ghAssBuFz0MYYFbh-d8FWg_IJP3QL_D";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
 );
 
-window.inscription = async function() {
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
+let currentUser = null;
 
-  const { error } = await supabase.auth.signUp({
-    email,
-    password
-  });
+function message(txt){
+document.getElementById("message").textContent = txt;
+}
 
-  document.getElementById("message").textContent =
-    error ? error.message : "Inscription réussie ! Vérifie ton e-mail.";
+async function signup(){
+const email = document.getElementById("signupEmail").value.trim();
+const password = document.getElementById("signupPassword").value;
+
+if(!email || password.length < 6){
+return message("Entre un e-mail valide et un mot de passe de 6 caractères minimum.");
+}
+
+const {data,error} = await db.auth.signUp({email,password});
+
+if(error) return message(error.message);
+
+if(data.session){
+currentUser = data.user;
+showDashboard();
+message("Compte créé avec succès !");
+}else{
+message("Compte créé. Vérifie ton e-mail pour confirmer ton inscription.");
+}
+}
+
+async function login(){
+const email = document.getElementById("loginEmail").value.trim();
+const password = document.getElementById("loginPassword").value;
+
+const {data,error} = await db.auth.signInWithPassword({
+email,password
+});
+
+if(error) return message(error.message);
+
+currentUser = data.user;
+showDashboard();
+message("Connexion réussie !");
+}
+
+function showDashboard(){
+document.getElementById("auth").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+loadProfile();
+}
+
+async function loadProfile(){
+if(!currentUser) return;
+
+const {data,error} = await db
+.from("profiles")
+.select("*")
+.eq("id",currentUser.id)
+.maybeSingle();
+
+if(error){
+message("Erreur de chargement : "+error.message);
+return;
+}
+
+if(data){
+["full_name","phone","city","education","skills","desired_job"]
+.forEach(field=>{
+document.getElementById(field).value = data[field] || "";
+});
+}
+}
+
+async function saveProfile(){
+if(!currentUser) return;
+
+const profile = {
+id:currentUser.id,
+full_name:document.getElementById("full_name").value,
+phone:document.getElementById("phone").value,
+city:document.getElementById("city").value,
+education:document.getElementById("education").value,
+skills:document.getElementById("skills").value,
+desired_job:document.getElementById("desired_job").value
 };
 
-window.connexion = async function() {
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
+const {error} = await db
+.from("profiles")
+.upsert(profile,{onConflict:"id"});
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password
-  });
+if(error){
+message("Erreur : "+error.message);
+return;
+}
 
-  const message = document.getElementById("message");
+message("Félicitations ! Ton profil JOBLINK est enregistré.");
+}
 
-  if (error) {
-    message.textContent = error.message;
-    return;
-  }
+async function logout(){
+await db.auth.signOut();
+currentUser = null;
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("auth").classList.remove("hidden");
+message("Tu es déconnecté.");
+}
 
-  document.getElementById("auth").innerHTML = `
-    <h2>Bienvenue sur JOBLINK !</h2>
-    <p>Connexion réussie.</p>
-    <p>${data.user.email}</p>
-    <h3>Ton espace personnel</h3>
-    <p>Bienvenue dans ton espace candidat.</p>
-    <button onclick="deconnexion()">Se déconnecter</button>
-  `;
-};
-
-window.deconnexion = async function() {
-  const { error } = await supabase.auth.signOut();
-
-  if (!error) {
-    location.reload();
-  }
-};
+db.auth.onAuthStateChange((event,session)=>{
+if(session && session.user){
+currentUser = session.user;
+showDashboard();
+}else{
+currentUser = null;
+document.getElementById("auth").classList.remove("hidden");
+document.getElementById("dashboard").classList.add("hidden");
+}
+});
 </script>
 
 </body>
