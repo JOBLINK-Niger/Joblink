@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JOBLINK - Connecte-toi aux opportunités</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#172b4d}
@@ -16,14 +17,19 @@ main{max-width:650px;margin:25px auto;padding:15px}
 .card{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 12px #00000010}
 h2{color:#168BDE}
 input,textarea{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #ccd5df;border-radius:7px;font-size:15px}
-button{background: #168BDE;color:white;border:0;padding:13px 18px;border-radius:7px;font-size:15px;cursor:pointer;margin:5px 0}
-button:hover{background:#064c3e}
+button{background:#168BDE;color:white;border:0;padding:13px 18px;border-radius:7px;font-size:15px;cursor:pointer;margin:5px 0}
+button:hover{background:#0874bd}
 .secondary{background:#e7ad24;color:#172b4d}
 .hidden{display:none}
-#message{padding:12px;color:#08745d}
+#message{padding:12px;color:#08745d;overflow-wrap:anywhere}
 footer{text-align:center;padding:20px;color:#667}
+.profile-photo{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #168BDE;display:none;margin:10px auto}
+.file-label{display:block;margin-top:12px;font-weight:bold}
+.file-info{font-size:14px;color:#526477;margin:5px 0 12px}
+a{color:#168BDE;overflow-wrap:anywhere}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -55,8 +61,24 @@ footer{text-align:center;padding:20px;color:#667}
 <h2>Mon espace candidat</h2>
 <p>Bienvenue sur ton espace personnel JOBLINK.</p>
 
-<h3>Mon profil professionnel</h3>
+<h3>Ma photo de profil</h3>
+<img id="photoPreview" class="profile-photo" alt="Photo de profil">
 
+<label class="file-label" for="photoFile">Choisir une photo (JPG, PNG ou WEBP)</label>
+<input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp">
+<button onclick="uploadPhoto()">Enregistrer ma photo</button>
+
+<hr>
+
+<h3>Mon CV professionnel</h3>
+<p class="file-info">Choisis ton CV au format PDF (5 Mo maximum).</p>
+<input id="cvFile" type="file" accept="application/pdf">
+<button onclick="uploadCV()">Envoyer mon CV PDF</button>
+<p id="cvStatus"></p>
+
+<hr>
+
+<h3>Mon profil professionnel</h3>
 <input id="full_name" placeholder="Nom complet">
 <input id="phone" placeholder="Numéro de téléphone">
 <input id="city" placeholder="Ville">
@@ -84,122 +106,267 @@ const SUPABASE_URL = "https://voierwqblzjuaizevbvi.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ghAssBuFz0MYYFbh-d8FWg_IJP3QL_D";
 
 const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
 let currentUser = null;
 
 function message(txt){
-document.getElementById("message").textContent = txt;
+  document.getElementById("message").textContent = txt;
 }
 
 async function signup(){
-const email = document.getElementById("signupEmail").value.trim();
-const password = document.getElementById("signupPassword").value;
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
 
-if(!email || password.length < 6){
-return message("Entre un e-mail valide et un mot de passe de 6 caractères minimum.");
-}
+  if(!email || password.length < 6){
+    return message("Entre un e-mail valide et un mot de passe de 6 caractères minimum.");
+  }
 
-const {data,error} = await db.auth.signUp({email,password});
+  const {data,error} = await db.auth.signUp({email,password});
 
-if(error) return message(error.message);
+  if(error) return message(error.message);
 
-if(data.session){
-currentUser = data.user;
-showDashboard();
-message("Compte créé avec succès !");
-}else{
-message("Compte créé. Vérifie ton e-mail pour confirmer ton inscription.");
-}
+  if(data.session){
+    currentUser = data.user;
+    showDashboard();
+    message("Compte créé avec succès !");
+  }else{
+    message("Compte créé. Vérifie ton e-mail pour confirmer ton inscription.");
+  }
 }
 
 async function login(){
-const email = document.getElementById("loginEmail").value.trim();
-const password = document.getElementById("loginPassword").value;
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
 
-const {data,error} = await db.auth.signInWithPassword({
-email,password
-});
+  const {data,error} = await db.auth.signInWithPassword({
+    email,password
+  });
 
-if(error) return message(error.message);
+  if(error) return message(error.message);
 
-currentUser = data.user;
-showDashboard();
-message("Connexion réussie !");
+  currentUser = data.user;
+  showDashboard();
+  message("Connexion réussie !");
 }
 
 function showDashboard(){
-document.getElementById("auth").classList.add("hidden");
-document.getElementById("dashboard").classList.remove("hidden");
-loadProfile();
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  loadProfile();
 }
 
 async function loadProfile(){
-if(!currentUser) return;
+  if(!currentUser) return;
 
-const {data,error} = await db
-.from("profiles")
-.select("*")
-.eq("id",currentUser.id)
-.maybeSingle();
+  const {data,error} = await db
+    .from("profiles")
+    .select("*")
+    .eq("id",currentUser.id)
+    .maybeSingle();
 
-if(error){
-message("Erreur de chargement : "+error.message);
-return;
-}
+  if(error){
+    message("Erreur de chargement : "+error.message);
+    return;
+  }
 
-if(data){
-["full_name","phone","city","education","skills","desired_job"]
-.forEach(field=>{
-document.getElementById(field).value = data[field] || "";
-});
-}
+  if(data){
+    ["full_name","phone","city","education","skills","desired_job"]
+    .forEach(field=>{
+      document.getElementById(field).value = data[field] || "";
+    });
+
+    if(data.photo_url){
+      await displayPhoto(data.photo_url);
+    }
+
+    if(data.cv_url){
+      await displayCV(data.cv_url);
+    }
+  }
 }
 
 async function saveProfile(){
-if(!currentUser) return;
+  if(!currentUser) return;
 
-const profile = {
-id:currentUser.id,
-full_name:document.getElementById("full_name").value,
-phone:document.getElementById("phone").value,
-city:document.getElementById("city").value,
-education:document.getElementById("education").value,
-skills:document.getElementById("skills").value,
-desired_job:document.getElementById("desired_job").value
-};
+  const profile = {
+    id:currentUser.id,
+    full_name:document.getElementById("full_name").value,
+    phone:document.getElementById("phone").value,
+    city:document.getElementById("city").value,
+    education:document.getElementById("education").value,
+    skills:document.getElementById("skills").value,
+    desired_job:document.getElementById("desired_job").value
+  };
 
-const {error} = await db
-.from("profiles")
-.upsert(profile,{onConflict:"id"});
+  const {error} = await db
+    .from("profiles")
+    .upsert(profile,{onConflict:"id"});
 
-if(error){
-message("Erreur : "+error.message);
-return;
+  if(error){
+    message("Erreur : "+error.message);
+    return;
+  }
+
+  message("Ton profil JOBLINK est enregistré !");
 }
 
-message("Félicitations ! Ton profil JOBLINK est enregistré.");
+// CREATION D'UN CHEMIN DE FICHIER UNIQUE
+function safeFileName(name){
+  return name.replace(/[^a-zA-Z0-9._-]/g,"_");
+}
+
+// ENREGISTRER LE CHEMIN DANS LE PROFIL
+async function updateFilePath(column,path){
+  const {error} = await db
+    .from("profiles")
+    .upsert({
+      id:currentUser.id,
+      [column]:path
+    },{onConflict:"id"});
+
+  if(error) throw error;
+}
+
+// PHOTO DE PROFIL
+async function uploadPhoto(){
+  if(!currentUser) return message("Connecte-toi d'abord.");
+
+  const file = document.getElementById("photoFile").files[0];
+
+  if(!file) return message("Choisis d'abord une photo.");
+
+  const allowed = ["image/jpeg","image/png","image/webp"];
+
+  if(!allowed.includes(file.type)){
+    return message("Format accepté : JPG, PNG ou WEBP.");
+  }
+
+  if(file.size > 3 * 1024 * 1024){
+    return message("La photo ne doit pas dépasser 3 Mo.");
+  }
+
+  message("Envoi de la photo en cours...");
+
+  const path = currentUser.id + "/" + Date.now() + "-" + safeFileName(file.name);
+
+  const {error} = await db.storage
+    .from("photos")
+    .upload(path,file,{contentType:file.type});
+
+  if(error) return message("Erreur photo : "+error.message);
+
+  try{
+    await updateFilePath("photo_url",path);
+    await displayPhoto(path);
+    message("Ta photo de profil est enregistrée !");
+  }catch(error){
+    message("Photo envoyée, mais erreur de profil : "+error.message);
+  }
+}
+
+// AFFICHER UNE PHOTO PRIVEE
+async function displayPhoto(path){
+  const {data,error} = await db.storage
+    .from("photos")
+    .createSignedUrl(path,3600);
+
+  if(error){
+    message("Erreur d'affichage de la photo : "+error.message);
+    return;
+  }
+
+  const img = document.getElementById("photoPreview");
+  img.src = data.signedUrl;
+  img.style.display = "block";
+}
+
+// ENVOYER LE CV PDF
+async function uploadCV(){
+  if(!currentUser) return message("Connecte-toi d'abord.");
+
+  const file = document.getElementById("cvFile").files[0];
+
+  if(!file) return message("Choisis d'abord ton CV.");
+
+  if(file.type !== "application/pdf" || !file.name.toLowerCase().endsWith(".pdf")){
+    return message("Ton CV doit être au format PDF.");
+  }
+
+  if(file.size > 5 * 1024 * 1024){
+    return message("Le CV ne doit pas dépasser 5 Mo.");
+  }
+
+  message("Envoi du CV en cours...");
+
+  const path = currentUser.id + "/" + Date.now() + "-" + safeFileName(file.name);
+
+  const {error} = await db.storage
+    .from("cvs")
+    .upload(path,file,{contentType:"application/pdf"});
+
+  if(error) return message("Erreur CV : "+error.message);
+
+  try{
+    await updateFilePath("cv_url",path);
+    await displayCV(path);
+    message("Ton CV a été envoyé avec succès !");
+  }catch(error){
+    message("CV envoyé, mais erreur de profil : "+error.message);
+  }
+}
+
+// LIEN TEMPORAIRE POUR CONSULTER LE CV PRIVE
+async function displayCV(path){
+  const {data,error} = await db.storage
+    .from("cvs")
+    .createSignedUrl(path,3600);
+
+  const status = document.getElementById("cvStatus");
+
+  if(error){
+    status.textContent = "Impossible d'afficher le CV : "+error.message;
+    return;
+  }
+
+  status.innerHTML = "";
+  const link = document.createElement("a");
+  link.href = data.signedUrl;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Consulter mon CV PDF";
+  status.appendChild(link);
 }
 
 async function logout(){
-await db.auth.signOut();
-currentUser = null;
-document.getElementById("dashboard").classList.add("hidden");
-document.getElementById("auth").classList.remove("hidden");
-message("Tu es déconnecté.");
+  const {error} = await db.auth.signOut();
+
+  if(error) return message(error.message);
+
+  currentUser = null;
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("auth").classList.remove("hidden");
+  document.getElementById("photoPreview").style.display = "none";
+  document.getElementById("cvStatus").textContent = "";
+  message("Tu es déconnecté.");
 }
 
+// RESTAURER LA SESSION EXISTANTE
 db.auth.onAuthStateChange((event,session)=>{
-if(session && session.user){
-currentUser = session.user;
-showDashboard();
-}else{
-currentUser = null;
-document.getElementById("auth").classList.remove("hidden");
-document.getElementById("dashboard").classList.add("hidden");
-}
+  if(session && session.user){
+    currentUser = session.user;
+    document.getElementById("auth").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    if(event === "SIGNED_IN" || event === "INITIAL_SESSION"){
+      loadProfile();
+    }
+  }else{
+    currentUser = null;
+    document.getElementById("auth").classList.remove("hidden");
+    document.getElementById("dashboard").classList.add("hidden");
+  }
 });
 </script>
 
