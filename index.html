@@ -396,14 +396,14 @@ db.auth.onAuthStateChange((event,session)=>{
   const jobType = document.getElementById("job_type").value;
   const skills = document.getElementById("job_skills").value;
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user } } = await db.auth.getUser();
 
   if (!user) {
     alert("Connecte-toi pour publier une offre.");
     return;
   }
 
-  const { error } = await supabase.from("jobs").insert({
+  const { error } = await db.from("jobs").insert({
     title: title,
     company: company,
     description: description,
