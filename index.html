@@ -58,6 +58,27 @@ a{color:#168BDE;overflow-wrap:anywhere}
 </div>
 
 <div class="card hidden" id="dashboard">
+  <hr>
+<h3>Publier une offre</h3>
+
+<input id="job_title" placeholder="Titre du poste">
+
+<input id="job_company" placeholder="Nom de l'entreprise">
+
+<textarea id="job_description" placeholder="Description du poste"></textarea>
+
+<input id="job_city" placeholder="Ville">
+
+<select id="job_type">
+  <option value="emploi">Emploi</option>
+  <option value="stage">Stage</option>
+</select>
+
+<textarea id="job_skills" placeholder="Compétences recherchées"></textarea>
+
+<button onclick="publishJob()">Publier mon offre</button>
+
+<hr>
 <h2>Mon espace candidat</h2>
 <p>Bienvenue sur ton espace personnel JOBLINK.</p>
 
@@ -367,6 +388,37 @@ db.auth.onAuthStateChange((event,session)=>{
     document.getElementById("dashboard").classList.add("hidden");
   }
 });
+  async function publishJob() {
+  const title = document.getElementById("job_title").value;
+  const company = document.getElementById("job_company").value;
+  const description = document.getElementById("job_description").value;
+  const city = document.getElementById("job_city").value;
+  const jobType = document.getElementById("job_type").value;
+  const skills = document.getElementById("job_skills").value;
+
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    alert("Connecte-toi pour publier une offre.");
+    return;
+  }
+
+  const { error } = await supabase.from("jobs").insert({
+    title: title,
+    company: company,
+    description: description,
+    city: city,
+    job_type: jobType,
+    skills: skills,
+    recruiter_id: user.id
+  });
+
+  if (error) {
+    alert("Erreur : " + error.message);
+  } else {
+    alert("Offre publiée avec succès !");
+  }
+    }
 </script>
 
 </body>
