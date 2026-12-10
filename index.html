@@ -173,8 +173,7 @@ async function loadProfile(){
   }
 
   if(data){
-    ["full_name","phone","city","education","skills","desired_job"]
-    .forEach(field=>{
+    ["full_name","phone","city","education","skills","desired_job"].forEach(field=>{
       document.getElementById(field).value = data[field] || "";
     });
 
