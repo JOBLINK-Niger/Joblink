@@ -402,6 +402,20 @@ db.auth.onAuthStateChange((event,session)=>{
     alert("Connecte-toi pour publier une offre.");
     return;
   }
+    async function loadJobs() {
+  const { data, error } = await db
+    .from("jobs")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.log(error);
+    return;
+  }
+
+  console.log(data);
+    }
+    loadJobs();
 
   const { error } = await db.from("jobs").insert({
     title: title,
