@@ -56,8 +56,16 @@ a{color:#168BDE;overflow-wrap:anywhere}
 <input id="loginPassword" type="password" placeholder="Mot de passe">
 <button class="secondary" onclick="login()">Se connecter</button>
 </div>
+<hr>
 
+<h2>Les offres disponibles</h2>
+
+<div id="jobsList">
+  Chargement des offres...
+</div>
+  
 <div class="card hidden" id="dashboard">
+  
   <hr>
 <h3>Publier une offre</h3>
 
@@ -418,6 +426,7 @@ db.auth.onAuthStateChange((event,session)=>{
     alert("Erreur : " + error.message);
   } else {
     alert("Offre publiée avec succès !");
+    loadJobs();
   }
     }
   async function loadJobs() {
@@ -426,13 +435,29 @@ db.auth.onAuthStateChange((event,session)=>{
     .select("*")
     .order("created_at", { ascending: false });
 
+  const jobsList = document.getElementById("jobsList");
+
   if (error) {
+    jobsList.innerHTML = "Impossible de charger les offres.";
     console.log(error);
     return;
   }
 
-  console.log(data);
+  if (!data || data.length === 0) {
+    jobsList.innerHTML = "Aucune offre disponible pour le moment.";
+    return;
   }
+
+  jobsList.innerHTML = data.map(job => `
+    <div class="card">
+      <h3>${job.title}</h3>
+      <p>Entreprise : ${job.company}</p>
+      <p>Ville : ${job.city}</p>
+      <p>Type : ${job.job_type}</p>
+      <p>${job.description}</p>
+    </div>
+  `).join("");
+    }
   loadJobs();
 </script>
 
