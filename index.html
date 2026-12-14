@@ -429,6 +429,19 @@ db.auth.onAuthStateChange((event,session)=>{
     loadJobs();
   }
     }
+  
+function escapeHTML(text) {
+  return String(text ?? "").replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[char];
+  });
+}
+
   async function loadJobs() {
   const { data, error } = await db
     .from("jobs")
