@@ -449,14 +449,17 @@ db.auth.onAuthStateChange((event,session)=>{
   }
 
   jobsList.innerHTML = data.map(job => `
-    <div class="card">
-      <h3>${job.title}</h3>
-      <p>Entreprise : ${job.company}</p>
-      <p>Ville : ${job.city}</p>
-      <p>Type : ${job.job_type}</p>
-      <p>${job.description}</p>
-    </div>
-  `).join("");
+  <div class="card">
+    <h3>${job.title}</h3>
+    <p>Entreprise : ${job.company}</p>
+    <p>Ville : ${job.city}</p>
+    <p>Type : ${job.job_type}</p>
+    <p>${job.description}</p>
+    <p><strong>Statut :</strong>
+      ${job.status === "closed" ? "Offre clôturée" : "Offre ouverte"}
+    </p>
+  </div>
+`).join("");
     }
   loadJobs();
 </script>
