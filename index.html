@@ -442,6 +442,52 @@ function escapeHTML(text) {
   });
 }
 
+async function closeJob(jobId) {
+  const { error } = await db
+    .from("jobs")
+    .update({ status: "closed" })
+    .eq("id", jobId)
+    .eq("recruiter_id", (await db.auth.getUser()).data.user.id);
+
+  if (error) {
+    alert("Erreur : " + error.message);
+  } else {
+    alert("Offre fermée avec succès !");
+    loadJobs();
+  }
+}
+
+async function editJob(jobId) {
+  const newTitle = prompt("Nouveau titre de l'offre :");
+  if (!newTitle) return;
+
+  const newDescription = prompt("Nouvelle description de l'offre :");
+  if (!newDescription) return;
+
+  const { data: { user } } = await db.auth.getUser();
+
+  if (!user) {
+    alert("Connecte-toi pour modifier cette offre.");
+    return;
+  }
+
+  const { error } = await db
+    .from("jobs")
+    .update({
+      title: newTitle,
+      description: newDescription
+    })
+    .eq("id", jobId)
+    .eq("recruiter_id", user.id);
+
+  if (error) {
+    alert("Erreur : " + error.message);
+  } else {
+    alert("Offre modifiée avec succès !");
+    loadJobs();
+  }
+}
+
   async function loadJobs() {
   const { data, error } = await db
     .from("jobs")
@@ -460,21 +506,41 @@ function escapeHTML(text) {
     jobsList.innerHTML = "Aucune offre disponible pour le moment.";
     return;
   }
-
-  jobsList.innerHTML = data.map(job => `
+jobsList.innerHTML = data.map(job => `
   <div class="card">
-    <h3>${job.title}</h3>
-    <p>Entreprise : ${job.company}</p>
-    <p>Ville : ${job.city}</p>
-    <p>Type : ${job.job_type}</p>
-    <p>${job.description}</p>
-    <p><strong>Statut :</strong>
-      ${job.status === "closed" ? "Offre clôturée" : "Offre ouverte"}
-    </p>
+    <h3>${job.title || job.position}</h3>
+    <p>${job.description || ""}</p>
+    <p>Statut : ${job.status || "Active"}</p>
+
+    <button onclick="editJob('${job.id}')">
+      Modifier l'offre
+    </button>
+
+    <button onclick="closeJob('${job.id}')">
+      Fermer l'offre
+    </button>
   </div>
 `).join("");
+  
     }
   loadJobs();
+  async function editJob(id) {
+  const newTitle = prompt("Nouveau titre de l'offre :");
+
+  if (!newTitle) return;
+
+  const { error } = await db
+    .from("jobs")
+    .update({ position: newTitle })
+    .eq("id", id);
+
+  if (error) {
+    alert("Erreur : " + error.message);
+  } else {
+    alert("Offre modifiée avec succès !");
+    loadJobs();
+  }
+  }
 </script>
 
 </body>
