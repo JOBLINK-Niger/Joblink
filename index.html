@@ -541,6 +541,23 @@ jobsList.innerHTML = data.map(job => `
     loadJobs();
   }
   }
+  async function closeJob(id) {
+  const confirmation = confirm("Veux-tu vraiment fermer cette offre ?");
+
+  if (!confirmation) return;
+
+  const { error } = await db
+    .from("jobs")
+    .update({ status: "closed" })
+    .eq("id", id);
+
+  if (error) {
+    alert("Erreur : " + error.message);
+  } else {
+    alert("Offre fermée avec succès !");
+    loadJobs();
+  }
+  }
 </script>
 
 </body>
